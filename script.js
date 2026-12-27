@@ -83,6 +83,7 @@ const cityInput = document.getElementById("city-input");
 const searchMessage = document.getElementById("search-message");
 const themeToggle = document.getElementById("theme-toggle");
 const unitToggle = document.getElementById("unit-toggle");
+const rainLayer = document.getElementById("rain-layer");
 
 // ---------- Helper: format a Celsius temperature in the chosen unit ----------
 function formatTemp(celsius) {
@@ -90,6 +91,61 @@ function formatTemp(celsius) {
     return Math.round(celsius * 9 / 5 + 32) + "°F";
   }
   return celsius + "°C";
+}
+
+// ---------- Rain drops ----------
+// Small helper: a random number between min and max.
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+// Create the rain drops once. Three depth layers make it
+// look real: far drops are thin, short, faint and slow;
+// near drops are thicker, longer, darker and fast.
+function createRain() {
+  // Already created? Do nothing, so drops never duplicate.
+  if (rainLayer.childElementCount > 0) {
+    return;
+  }
+
+  // Fewer drops on small screens, so phones stay smooth.
+  const total = window.innerWidth < 600 ? 45 : 90;
+
+  // share = how much of the rain this layer makes
+  const layers = [
+    { share: 0.4, width: 1,   minLength: 8,  maxLength: 12, opacity: 0.25, minTime: 1.1,  maxTime: 1.4 },
+    { share: 0.4, width: 1.5, minLength: 14, maxLength: 18, opacity: 0.4,  minTime: 0.8,  maxTime: 1.0 },
+    { share: 0.2, width: 2,   minLength: 20, maxLength: 26, opacity: 0.6,  minTime: 0.55, maxTime: 0.7 }
+  ];
+
+  layers.forEach(function (layer) {
+    const count = Math.round(total * layer.share);
+
+    for (let i = 0; i < count; i++) {
+      const drop = document.createElement("span");
+      drop.className = "drop";
+
+      const duration = randomBetween(layer.minTime, layer.maxTime);
+
+      // Every drop gets its own random place, length and speed.
+      drop.style.left = randomBetween(0, 100) + "%";
+      drop.style.width = layer.width + "px";
+      drop.style.height = randomBetween(layer.minLength, layer.maxLength) + "px";
+      drop.style.opacity = layer.opacity;
+      drop.style.animationDuration = duration + "s";
+      // Negative delay = the drop starts part-way through its
+      // fall, so rain is already falling when the card appears
+      // and no pattern ever visibly repeats.
+      drop.style.animationDelay = -randomBetween(0, duration) + "s";
+
+      rainLayer.appendChild(drop);
+    }
+  });
+}
+
+// Take all the drops away (sunny and cloudy cities).
+function removeRain() {
+  rainLayer.innerHTML = "";
 }
 
 // ---------- Show one city on the page ----------
@@ -107,6 +163,13 @@ function showCity(cityKey) {
 
   // Switch the CSS animation to match the condition
   currentCard.className = "current-card " + city.condition;
+
+  // Rain drops only exist on rainy cities
+  if (city.condition === "rain") {
+    createRain();
+  } else {
+    removeRain();
+  }
 
   // Build the 7 forecast cards
   forecastRow.innerHTML = "";

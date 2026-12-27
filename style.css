@@ -200,9 +200,11 @@ body.night .current-card.rain   { background: linear-gradient(180deg, #1c3049, v
 }
 
 /* ==========================================================
-   Extra 3: light CSS-only animations on the current card.
+   Extra 3: light animations on the current card.
    Only one set shows at a time, based on the condition
    class (.sunny / .cloudy / .rain) on the card.
+   Sun and clouds are pure CSS; rain drops are created
+   by script.js and animated here.
    ========================================================== */
 
 .sky {
@@ -211,8 +213,9 @@ body.night .current-card.rain   { background: linear-gradient(180deg, #1c3049, v
   pointer-events: none; /* animation never blocks clicks or text selection */
 }
 
-/* Hide every animated piece by default, then show the right set */
-.sun, .cloud, .drop {
+/* Hide the sun and clouds by default, then show the right set.
+   Rain is handled separately below (drops are made by script.js). */
+.sun, .cloud {
   display: none;
 }
 
@@ -289,82 +292,48 @@ body.night .cloud {
   to   { translate: calc(100vw + 260px) 0; }
 }
 
-/* --- Rain that feels natural, not like a looping clip.
-   The trick: every drop has a DIFFERENT fall time chosen
-   from numbers that do not divide into each other (0.53s,
-   0.71s, 0.97s...), so the whole pattern almost never
-   repeats the same way twice. Negative delays start each
-   drop mid-fall, so the card is always full of rain.
-   Each element draws 3 drops (itself + ::before + ::after)
-   = 36 drops, and the two copies fall at slightly
-   different speeds via their own animations. --- */
-.current-card.rain .drop {
+/* --- Rain: script.js creates the drops inside .rain-layer.
+   The whole layer is rotated 10 degrees, so every drop
+   falls at the same slant, like real rain in a breeze.
+   The layer is bigger than the card so the rotated corners
+   never leave empty gaps; the card clips the overflow. --- */
+.rain-layer {
+  position: absolute;
+  left: -15%;
+  top: -25%;
+  width: 130%;
+  height: 150%;
+  transform: rotate(10deg); /* the slant for all the rain */
+  pointer-events: none;     /* rain never blocks clicks */
+  display: none;            /* only shown on rainy cities */
+}
+
+.current-card.rain .rain-layer {
   display: block;
+}
+
+/* One drop: a thin rounded line, transparent at the top
+   fading to blue-grey at the bottom. script.js sets each
+   drop's position, size, speed and delay. */
+.drop {
   position: absolute;
-  top: -70px;
-  width: 3px;
-  height: 28px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(74, 163, 224, 0), rgba(74, 163, 224, 0.95));
-  animation: rain-fall 0.83s linear infinite;
+  top: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(96, 125, 155, 0), rgba(96, 125, 155, 0.9));
+  animation: rain-fall linear infinite;
+  will-change: transform; /* transform-only animation stays smooth */
 }
 
-/* Extra drops with their own fall animations, so they
-   drift out of step with the main drop over time */
-.current-card.rain .drop::before,
-.current-card.rain .drop::after {
-  content: "";
-  position: absolute;
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(74, 163, 224, 0), rgba(74, 163, 224, 0.7));
+/* Night mode: lighter drops so they show on the dark card */
+body.night .drop {
+  background: linear-gradient(180deg, rgba(190, 215, 240, 0), rgba(190, 215, 240, 0.9));
 }
 
-.current-card.rain .drop::before {
-  top: -130px;
-  left: -31px;
-  width: 2px;
-  height: 75%;
-  animation: rain-fall-b 1.13s linear infinite;
-}
-
-.current-card.rain .drop::after {
-  top: -210px;
-  left: 37px;
-  width: 2px;
-  height: 55%;
-  animation: rain-fall-c 0.67s linear infinite;
-}
-
-/* Irregular positions, lengths, speeds and start points —
-   nothing lines up, nothing repeats in a visible loop */
-.drop:nth-child(4)  { left: 2.5%;  height: 57px; width: 4px; animation-duration: 0.53s; animation-delay: -0.31s; }
-.drop:nth-child(5)  { left: 9.7%;  height: 23px; width: 2px; animation-duration: 1.07s; animation-delay: -0.83s; opacity: 0.6; }
-.drop:nth-child(6)  { left: 16.3%; height: 41px; width: 3px; animation-duration: 0.71s; animation-delay: -0.17s; }
-.drop:nth-child(7)  { left: 24.8%; height: 29px; width: 2px; animation-duration: 0.93s; animation-delay: -0.59s; opacity: 0.75; }
-.drop:nth-child(8)  { left: 32.1%; height: 63px; width: 4px; animation-duration: 0.47s; animation-delay: -0.08s; }
-.drop:nth-child(9)  { left: 40.6%; height: 25px; width: 2px; animation-duration: 1.19s; animation-delay: -1.02s; opacity: 0.65; }
-.drop:nth-child(10) { left: 48.4%; height: 38px; width: 3px; animation-duration: 0.79s; animation-delay: -0.44s; }
-.drop:nth-child(11) { left: 56.9%; height: 51px; width: 4px; animation-duration: 0.61s; animation-delay: -0.26s; }
-.drop:nth-child(12) { left: 64.2%; height: 19px; width: 2px; animation-duration: 1.31s; animation-delay: -0.97s; opacity: 0.55; }
-.drop:nth-child(13) { left: 72.7%; height: 59px; width: 3px; animation-duration: 0.57s; animation-delay: -0.13s; }
-.drop:nth-child(14) { left: 80.5%; height: 33px; width: 2px; animation-duration: 0.89s; animation-delay: -0.71s; opacity: 0.8; }
-.drop:nth-child(15) { left: 88.3%; height: 45px; width: 3px; animation-duration: 0.67s; animation-delay: -0.37s; }
-
-/* Three slightly different falls: different slant and
-   sideways drift, so drops do not move in lockstep */
+/* Each drop starts above the card and ends below it.
+   Only transform moves, with linear timing. */
 @keyframes rain-fall {
-  from { transform: translate(0, 0) rotate(13deg); }
-  to   { transform: translate(-50px, 390px) rotate(13deg); }
-}
-
-@keyframes rain-fall-b {
-  from { transform: translate(0, 0) rotate(16deg); }
-  to   { transform: translate(-68px, 390px) rotate(16deg); }
-}
-
-@keyframes rain-fall-c {
-  from { transform: translate(0, 0) rotate(10deg); }
-  to   { transform: translate(-36px, 390px) rotate(10deg); }
+  from { transform: translateY(-40px); }
+  to   { transform: translateY(400px); }
 }
 
 /* ---------- Forecast row ---------- */
@@ -432,9 +401,13 @@ body.night .cloud {
 @media (prefers-reduced-motion: reduce) {
   /* Same specificity as the animation rules above, so this wins */
   .current-card.sunny .sun,
-  .current-card.cloudy .cloud,
-  .current-card.rain .drop {
+  .current-card.cloudy .cloud {
     animation: none;
+  }
+
+  /* No rain at all for people who prefer less motion */
+  .current-card.rain .rain-layer {
+    display: none;
   }
 
   body, button, .current-card, .forecast-card {
