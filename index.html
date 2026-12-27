@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherNow — Week 1 Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Page header: title on the left, the two toggle buttons on the right -->
+  <header class="page-header">
+    <h1>🌤️ WeatherNow</h1>
+
+    <div class="toggles">
+      <!-- Extra 1: day / night theme toggle -->
+      <button id="theme-toggle" type="button" aria-label="Switch to night theme">🌙 Night</button>
+
+      <!-- Extra 2: Celsius / Fahrenheit toggle -->
+      <button id="unit-toggle" type="button" aria-label="Show temperatures in Fahrenheit">°F</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Search form: label, text input and Search button -->
+    <form id="search-form" class="search-form">
+      <label for="city-input">Search for a city</label>
+      <div class="search-row">
+        <input id="city-input" type="text" placeholder="Try Lahore, Islamabad or Murree" autocomplete="off">
+        <button type="submit">Search</button>
+      </div>
+      <!-- Friendly message area (filled by JavaScript when needed) -->
+      <p id="search-message" class="search-message" aria-live="polite"></p>
+    </form>
+
+    <!-- Large current-weather card.
+         The class "sunny", "cloudy" or "rain" is added by JavaScript
+         and switches the light CSS animation inside the card. -->
+    <section id="current-card" class="current-card sunny" aria-live="polite">
+
+      <!-- Animated sky layer (pure CSS, see style.css) -->
+      <div class="sky" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <!-- Rain drops: positions and speeds are set in CSS with nth-child -->
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+        <span class="drop"></span>
+      </div>
+
+      <!-- Weather details (filled by JavaScript from the sample data) -->
+      <div class="current-details">
+        <h2 id="current-city" class="current-city">Lahore</h2>
+        <p class="current-main">
+          <span id="current-icon" class="current-icon" aria-hidden="true">☀️</span>
+          <span id="current-temp" class="current-temp">21°C</span>
+        </p>
+        <p id="current-condition" class="current-condition">Sunny</p>
+        <p class="current-meta">
+          <span>💨 Wind: <strong id="current-wind">8 km/h</strong></span>
+          <span>💧 Humidity: <strong id="current-humidity">45%</strong></span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 7-day forecast: JavaScript fills this row with 7 .forecast-card items -->
+    <section class="forecast">
+      <h2>7-Day Forecast</h2>
+      <div id="forecast-row" class="forecast-row"></div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <p>WeatherNow · SkillMe Week 1 · Sample data for now — live weather comes in Week 2.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
