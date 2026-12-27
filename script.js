@@ -113,9 +113,9 @@ function createRain() {
 
   // share = how much of the rain this layer makes
   const layers = [
-    { share: 0.4, width: 1,   minLength: 8,  maxLength: 12, opacity: 0.25, minTime: 1.1,  maxTime: 1.4 },
-    { share: 0.4, width: 1.5, minLength: 14, maxLength: 18, opacity: 0.4,  minTime: 0.8,  maxTime: 1.0 },
-    { share: 0.2, width: 2,   minLength: 20, maxLength: 26, opacity: 0.6,  minTime: 0.55, maxTime: 0.7 }
+    { share: 0.4, width: 1.5, minLength: 10, maxLength: 14, opacity: 0.45, minTime: 1.1,  maxTime: 1.4 },
+    { share: 0.4, width: 2,   minLength: 16, maxLength: 22, opacity: 0.65, minTime: 0.8,  maxTime: 1.0 },
+    { share: 0.2, width: 2.5, minLength: 24, maxLength: 32, opacity: 0.85, minTime: 0.55, maxTime: 0.7 }
   ];
 
   layers.forEach(function (layer) {

@@ -319,7 +319,7 @@ body.night .cloud {
   position: absolute;
   top: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(96, 125, 155, 0), rgba(96, 125, 155, 0.9));
+  background: linear-gradient(180deg, rgba(47, 102, 168, 0), rgba(47, 102, 168, 0.95));
   animation: rain-fall linear infinite;
   will-change: transform; /* transform-only animation stays smooth */
 }
