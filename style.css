@@ -289,55 +289,70 @@ body.night .cloud {
   to   { translate: calc(100vw + 260px) 0; }
 }
 
-/* --- Rain: heavy drops falling down the card, slightly slanted
-   like real rain in a light breeze. Each drop is drawn twice:
-   the element itself plus its ::after copy offset sideways,
-   so 12 elements look like 24 drops — a proper downpour. --- */
+/* --- Rain: a continuous downpour. The secret to rain that
+   never pauses: every drop starts already mid-fall using a
+   NEGATIVE animation-delay, so at any moment drops fill the
+   whole card, top to bottom, with no empty gaps or waves.
+   Each element also draws a second drop (::after) and a
+   third (::before), so 12 elements give 36 drops. --- */
 .current-card.rain .drop {
   display: block;
   position: absolute;
-  top: -50px;
+  top: -60px;
   width: 3px;
-  height: 24px;
+  height: 26px;
   border-radius: 3px;
   /* Fading tail at the top, bright head at the bottom */
   background: linear-gradient(180deg, rgba(74, 163, 224, 0), rgba(74, 163, 224, 0.95));
-  animation: rain-fall 0.9s linear infinite;
+  animation: rain-fall 0.8s linear infinite;
 }
 
-/* Second drop riding along with each element */
+/* Extra drops riding with each element, offset sideways
+   and starting at different heights */
+.current-card.rain .drop::before,
 .current-card.rain .drop::after {
   content: "";
   position: absolute;
-  top: -70px;
-  left: 34px;
-  width: 2px;
-  height: 70%;
   border-radius: 2px;
-  background: linear-gradient(180deg, rgba(74, 163, 224, 0), rgba(74, 163, 224, 0.7));
+  background: linear-gradient(180deg, rgba(74, 163, 224, 0), rgba(74, 163, 224, 0.75));
 }
 
-/* Each drop differs a lot in position, length, thickness,
-   speed and delay. Long thick drops are close and fast;
-   short thin ones are far, slower and fainter. */
-.drop:nth-child(4)  { left: 3%;  height: 52px; width: 4px; animation-duration: 0.55s; animation-delay: 0s; }
-.drop:nth-child(5)  { left: 10%; height: 20px; width: 2px; animation-duration: 1.1s;  animation-delay: 0.35s; opacity: 0.6; }
-.drop:nth-child(6)  { left: 17%; height: 42px; width: 3px; animation-duration: 0.65s; animation-delay: 0.6s; }
-.drop:nth-child(7)  { left: 25%; height: 26px; width: 2px; animation-duration: 0.95s; animation-delay: 0.15s; opacity: 0.75; }
-.drop:nth-child(8)  { left: 33%; height: 58px; width: 4px; animation-duration: 0.5s;  animation-delay: 0.45s; }
-.drop:nth-child(9)  { left: 41%; height: 22px; width: 2px; animation-duration: 1.05s; animation-delay: 0.8s; opacity: 0.65; }
-.drop:nth-child(10) { left: 49%; height: 38px; width: 3px; animation-duration: 0.7s;  animation-delay: 0.25s; }
-.drop:nth-child(11) { left: 57%; height: 48px; width: 4px; animation-duration: 0.58s; animation-delay: 0.55s; }
-.drop:nth-child(12) { left: 65%; height: 18px; width: 2px; animation-duration: 1.2s;  animation-delay: 0.1s; opacity: 0.55; }
-.drop:nth-child(13) { left: 73%; height: 54px; width: 3px; animation-duration: 0.52s; animation-delay: 0.4s; }
-.drop:nth-child(14) { left: 81%; height: 30px; width: 2px; animation-duration: 0.85s; animation-delay: 0.7s; opacity: 0.8; }
-.drop:nth-child(15) { left: 89%; height: 44px; width: 3px; animation-duration: 0.62s; animation-delay: 0.3s; }
+.current-card.rain .drop::before {
+  top: -110px;
+  left: -26px;
+  width: 2px;
+  height: 80%;
+}
+
+.current-card.rain .drop::after {
+  top: -180px;
+  left: 30px;
+  width: 2px;
+  height: 60%;
+}
+
+/* Negative delays spread the drops through the whole fall
+   cycle, so the rain is already pouring when it appears
+   and never comes in waves. Long thick = close and fast,
+   short thin = far, slower and fainter. */
+.drop:nth-child(4)  { left: 3%;  height: 54px; width: 4px; animation-duration: 0.55s; animation-delay: -0.1s; }
+.drop:nth-child(5)  { left: 10%; height: 22px; width: 2px; animation-duration: 1.05s; animation-delay: -0.7s; opacity: 0.6; }
+.drop:nth-child(6)  { left: 17%; height: 44px; width: 3px; animation-duration: 0.65s; animation-delay: -0.4s; }
+.drop:nth-child(7)  { left: 25%; height: 28px; width: 2px; animation-duration: 0.9s;  animation-delay: -0.85s; opacity: 0.75; }
+.drop:nth-child(8)  { left: 33%; height: 60px; width: 4px; animation-duration: 0.5s;  animation-delay: -0.3s; }
+.drop:nth-child(9)  { left: 41%; height: 24px; width: 2px; animation-duration: 1s;    animation-delay: -0.55s; opacity: 0.65; }
+.drop:nth-child(10) { left: 49%; height: 40px; width: 3px; animation-duration: 0.7s;  animation-delay: -0.15s; }
+.drop:nth-child(11) { left: 57%; height: 50px; width: 4px; animation-duration: 0.58s; animation-delay: -0.45s; }
+.drop:nth-child(12) { left: 65%; height: 20px; width: 2px; animation-duration: 1.15s; animation-delay: -0.95s; opacity: 0.55; }
+.drop:nth-child(13) { left: 73%; height: 56px; width: 3px; animation-duration: 0.52s; animation-delay: -0.22s; }
+.drop:nth-child(14) { left: 81%; height: 32px; width: 2px; animation-duration: 0.82s; animation-delay: -0.62s; opacity: 0.8; }
+.drop:nth-child(15) { left: 89%; height: 46px; width: 3px; animation-duration: 0.62s; animation-delay: -0.38s; }
 
 @keyframes rain-fall {
-  /* Slanted fall: drops drift sideways as they drop */
-  from { transform: translate(0, 0) rotate(14deg); opacity: 0; }
-  8%   { opacity: 1; }
-  to   { transform: translate(-52px, 360px) rotate(14deg); opacity: 0.2; }
+  /* Slanted fall, full strength the whole way down —
+     no fading in and out, just constant rain */
+  from { transform: translate(0, 0) rotate(14deg); }
+  to   { transform: translate(-56px, 380px) rotate(14deg); }
 }
 
 /* ---------- Forecast row ---------- */
